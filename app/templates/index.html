@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piso Facturas</title>
+    <link rel="stylesheet" href="/static/styles.css?v={{ version }}">
+</head>
+<body>
+<main class="container">
+
+    <header class="topbar">
+        <div>
+            <h1>Piso Facturas {{ year }}</h1>
+            <p class="muted">Vista anual de gastos del piso</p>
+        </div>
+
+        <form method="get" action="/" class="year-form">
+            <input type="number" name="year" value="{{ year }}">
+            <button type="submit">Ver año</button>
+        </form>
+    </header>
+
+    <section class="summary">
+        <div class="card stat">
+            <span>Total año</span>
+            <strong>{{ "%.2f"|format(yearly_expected) }} €</strong>
+        </div>
+        <div class="card stat">
+            <span>Pagado</span>
+            <strong>{{ "%.2f"|format(yearly_paid) }} €</strong>
+        </div>
+        <div class="card stat">
+            <span>Pendiente</span>
+            <strong>{{ "%.2f"|format(yearly_pending) }} €</strong>
+        </div>
+    </section>
+
+    <section class="year-grid">
+        {% for month in months_data %}
+        <article class="card month-card">
+            <details>
+            <summary class="month-header">
+                <h2>{{ month.month_name }}</h2>
+                <small>{{ "%.2f"|format(month.total_paid) }}€ / {{ "%.2f"|format(month.total_expected) }}€</small>
+            </summary>
+
+            <div class="mini-list">
+                {% for item in month["items"] %}
+                <div class="mini-row">
+                    <div class="bill-main">
+                        <span class="bill-name">{{ item.label }}</span>
+                        <span class="bill-amount">{{ "%.2f"|format(item.expected_amount) }} €</span>
+                    </div>
+
+                    <div class="bill-actions">
+                        {% if item.status == "pagado" %}
+                            <span class="badge paid">Pagado</span>
+                            {% if item.pdf_filename %}
+                                <a class="pdf-link" href="/pdf/{{ item.pdf_filename }}" target="_blank">PDF</a>
+                            {% endif %}
+                        {% elif item.status == "pendiente" %}
+                            <span class="badge pending">Pendiente</span>
+                            <form method="post" action="/upload" enctype="multipart/form-data" class="upload-form">
+                                <input type="hidden" name="month" value="{{ item.month }}">
+                                <input type="hidden" name="service" value="{{ item.service }}">
+                                <input type="file" name="pdf" accept="application/pdf" required>
+                                <button type="submit">Subir PDF</button>
+                            </form>
+                        {% else %}
+                            <span class="badge na">No aplica</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            </details>
+        </article>
+        {% endfor %}
+    </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,9 @@
+services:
+  piso-facturas:
+    build: .
+    container_name: piso-facturas
+    restart: unless-stopped
+    ports:
+      - "8090:8000"
+    volumes:
+      - ./data:/data
